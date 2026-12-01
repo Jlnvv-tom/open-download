@@ -1184,6 +1184,30 @@ body {
   color: var(--text-muted);
 }
 
+.group-select {
+  flex-shrink: 0;
+  padding: 1px 7px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--bg);
+  color: var(--text-secondary);
+  font-size: 10px;
+  line-height: 1.4;
+  cursor: pointer;
+  transition: background var(--duration) var(--ease), color var(--duration) var(--ease);
+}
+
+.group-select:hover {
+  background: var(--bg-hover);
+  color: var(--text);
+}
+
+.group-select[aria-pressed="true"] {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
 .group-title {
   flex: 1;
   min-width: 0;

@@ -126,6 +126,12 @@
   "btnDeselectAll": {
     "message": "Deselect"
   },
+  "btnSelectGroup": {
+    "message": "Select site"
+  },
+  "btnDeselectGroup": {
+    "message": "Deselect site"
+  },
   "btnExport": {
     "message": "Export list"
   },
@@ -745,6 +751,12 @@
   "ariaToggleGroup": {
     "message": "Toggle group $1"
   },
+  "ariaSelectGroup": {
+    "message": "Select all items from $1"
+  },
+  "ariaDeselectGroup": {
+    "message": "Deselect all items from $1"
+  },
   "ariaClose": {
     "message": "Close"
   },
@@ -785,13 +797,13 @@
     "message": "Enable floating button"
   },
   "optionsFloatingBallHint": {
-    "message": "Show a quick-action button in the corner of every page. Can be turned off at any time; no page text is read"
+    "message": "Show a quick-action button in the corner of every page. Applies right after saving; no page text is read"
   },
   "optionsFloatingBallBadge": {
     "message": "Show unread badge"
   },
   "optionsFloatingBallOnlyListening": {
-    "message": "Only show while listening"
+    "message": "Only allow actions while listening"
   },
   "optionsFloatingBallDraggable": {
     "message": "Allow dragging to reposition"
@@ -828,5 +840,8 @@
   },
   "floatingBallOpenOptions": {
     "message": "Open settings"
+  },
+  "floatingBallNeedListening": {
+    "message": "Turn on listening first"
   }
 }

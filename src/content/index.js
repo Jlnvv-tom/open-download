@@ -571,6 +571,8 @@
     .od-action:hover, .od-action:focus-visible { background: var(--od-bg-hover); }
     .od-action svg { width: 15px; height: 15px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
     .od-action[data-od-action='site'] { color: var(--od-danger); }
+    .od-action[aria-disabled='true'] { opacity: 0.45; cursor: not-allowed; }
+    .od-action[aria-disabled='true']:hover, .od-action[aria-disabled='true']:focus-visible { background: transparent; }
     .od-notice {
       margin: 4px 2px 2px;
       padding: 6px 8px;
@@ -695,6 +697,12 @@
 
   function updateFabPanel() {
     if (!fabEls) return;
+    const needsListening = Boolean(currentFloatingBall().onlyWhenListening)
+      && !Boolean(fabSettings?.enabled);
+    fabEls.actions.forEach((button) => {
+      const unavailable = needsListening && button.dataset.odAction !== 'options';
+      button.setAttribute('aria-disabled', String(unavailable));
+    });
     fabEls.scrollLabel.textContent = scrolling
       ? t('floatingBallScrollStop')
       : t('floatingBallScrollStart');
@@ -782,6 +790,7 @@
       siteLabel: byRole('site-label'),
       optionsLabel: byRole('options-label'),
       notice: byRole('notice'),
+      actions: [...root.querySelectorAll('[data-od-action]')],
     };
 
     (document.body || document.documentElement).appendChild(host);
@@ -867,6 +876,13 @@
   }
 
   function handleFabAction(action) {
+    if (action !== 'options'
+      && currentFloatingBall().onlyWhenListening
+      && !fabSettings?.enabled) {
+      showFabNotice(t('floatingBallNeedListening'));
+      return;
+    }
+
     if (action === 'collect') {
       const { images, videos } = collectMediaCandidates();
       const count = images.length + videos.length;
@@ -919,8 +935,8 @@
   function applyFabSettings(settings) {
     fabSettings = settings || {};
     const fb = currentFloatingBall();
-    const visible = Boolean(fb.enabled)
-      && (!fb.onlyWhenListening || Boolean(fabSettings.enabled));
+    // 显隐只由主开关决定；onlyWhenListening 仅禁用面板快捷操作
+    const visible = Boolean(fb.enabled);
 
     if (!visible) {
       unmountFab();

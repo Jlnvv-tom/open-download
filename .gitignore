@@ -43,7 +43,8 @@ Thumbs.db
 *.swp
 *.swo
 
-# Chrome extension local state
+# Chrome extension local state / signing keys (never commit)
 *.pem
+keys/
 .zcode/
 .codebuddy/

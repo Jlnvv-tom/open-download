@@ -1,26 +1,35 @@
 {
   "name": "open-download",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Chrome 扩展 — 全局监听网络请求，自动识别并批量下载图片和视频",
   "type": "module",
   "scripts": {
     "build": "node scripts/build.js",
     "dev": "node scripts/build.js && echo '在 Chrome 中加载 dist 目录: chrome://extensions'",
     "pack": "node scripts/pack.js",
+    "pack:crx": "node scripts/pack-crx.js",
     "release": "bash scripts/release.sh",
     "deploy:docs": "gh workflow run deploy-docs.yml && echo '已触发 docs 部署，可用 gh run watch 跟踪进度'",
     "test": "node --experimental-vm-modules --experimental-specifier-resolution=node node_modules/jest/bin/jest.js",
     "test:watch": "node --experimental-vm-modules --experimental-specifier-resolution=node node_modules/jest/bin/jest.js --watch",
     "test:coverage": "node --experimental-vm-modules --experimental-specifier-resolution=node node_modules/jest/bin/jest.js --coverage"
   },
-  "keywords": ["chrome-extension", "image-downloader", "webrequest", "batch-download"],
+  "keywords": [
+    "chrome-extension",
+    "image-downloader",
+    "webrequest",
+    "batch-download"
+  ],
   "license": "MIT",
   "devDependencies": {
+    "crx3": "^2.0.0",
     "jest": "^29.7.0"
   },
   "jest": {
     "testEnvironment": "node",
-    "setupFilesAfterEnv": ["./jest.setup.js"],
+    "setupFilesAfterEnv": [
+      "./jest.setup.js"
+    ],
     "testMatch": [
       "**/__tests__/**/*.test.js",
       "**/*.test.js"
@@ -31,7 +40,11 @@
     ],
     "verbose": true,
     "transform": {},
-    "moduleFileExtensions": ["js"],
-    "testPathIgnorePatterns": ["node_modules"]
+    "moduleFileExtensions": [
+      "js"
+    ],
+    "testPathIgnorePatterns": [
+      "node_modules"
+    ]
   }
 }

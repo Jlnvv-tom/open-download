@@ -27,7 +27,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
           cache: npm
 
       - name: Install dependencies
@@ -59,6 +59,29 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
+      # 配置了 CRX_PRIVATE_KEY secret 时才产出 CRX，否则跳过
+      - name: Build CRX package
+        env:
+          CRX_PRIVATE_KEY: ${{ secrets.CRX_PRIVATE_KEY }}
+        run: |
+          set -euo pipefail
+          if [ -z "$CRX_PRIVATE_KEY" ]; then
+            echo "CRX_PRIVATE_KEY 未配置，跳过 CRX 打包。"
+            exit 0
+          fi
+          KEY_PATH="$RUNNER_TEMP/open-download-extension.pem"
+          printf '%s' "$CRX_PRIVATE_KEY" > "$KEY_PATH"
+          chmod 600 "$KEY_PATH"
+          CRX_KEY_PATH="$KEY_PATH" npm run pack:crx
+
+      - name: Upload CRX package
+        uses: actions/upload-artifact@v4
+        with:
+          name: open-download-${{ steps.version.outputs.version }}-crx
+          path: packages/open-download-${{ steps.version.outputs.version }}.crx
+          if-no-files-found: ignore
+          retention-days: 30
+
       - name: Create tag and release
         if: github.event_name == 'push' && github.ref == 'refs/heads/master'
         env:
@@ -79,9 +102,14 @@ jobs:
           git tag "$TAG"
           git push origin "$TAG"
 
+          ASSETS=("packages/open-download-$VERSION.zip")
+          if [ -f "packages/open-download-$VERSION.crx" ]; then
+            ASSETS+=("packages/open-download-$VERSION.crx")
+          fi
+
           gh release create "$TAG" \
             --title "Open Download v$VERSION" \
             --generate-notes \
-            "packages/open-download-$VERSION.zip"
+            "${ASSETS[@]}"
 
-          echo "已发布 $TAG，安装包：packages/open-download-$VERSION.zip"
+          echo "已发布 $TAG，安装包：${ASSETS[*]}"

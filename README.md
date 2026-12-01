@@ -118,6 +118,14 @@ npm run pack
 
 构建 `dist/` 并生成 `packages/open-download-<version>.zip`。
 
+```bash
+npm run pack:crx
+```
+
+构建 `dist/` 并用私钥签名生成 `packages/open-download-<version>.crx`（CRX3）。默认私钥位于 `keys/extension.pem`，首次运行会自动生成；该目录已被 `.gitignore` 忽略，**不要提交或丢失私钥**——后续版本必须用同一把私钥签名，否则扩展 ID 会变。也可以设置 `CRX_KEY_PATH` 指向其它私钥文件。
+
+> 注意：自签名 CRX 在现代 Chrome 中通常不能直接双击安装，面向普通用户仍需通过 Chrome Web Store 分发；CRX 主要用于企业内部策略分发或本地调试。
+
 ## 发布与部署
 
 ### 自动打包与发版（GitHub Actions）
@@ -127,10 +135,13 @@ npm run pack
 1. 校验 `package.json` 与 `src/manifest.json` 的 `version` 一致
 2. 运行 `npm test`
 3. 执行 `npm run pack` 生成 `packages/open-download-<version>.zip`
-4. 将 zip 上传为 Action 产物，可在对应 Run 页面直接下载安装
-5. 若 `v<version>` 标签不存在，自动创建标签、推送并发布 GitHub Release（附带 zip 与自动生成的 Release Notes）；标签已存在则只产出安装包，不重复发版
+4. 将 zip 上传为 Action 产物，可在对应 Run 页面直接下载
+5. 若配置了仓库 Secret `CRX_PRIVATE_KEY`（内容为 PEM 私钥文本），额外执行 `npm run pack:crx`，上传 CRX 产物并一并附加到 Release；未配置则跳过，不影响 ZIP 流程
+6. 若 `v<version>` 标签不存在，自动创建标签、推送并发布 GitHub Release（附带安装包与自动生成的 Release Notes）；标签已存在则只产出安装包，不重复发版
 
 因此发版只需**更新版本号并提交推送**；版本号不变时不会重复创建标签或 Release。
+
+> CI 中使用的私钥与本地 `keys/extension.pem` 必须是同一把，否则扩展 ID 会变化。配置路径：仓库 **Settings → Secrets and variables → Actions → New repository secret**，名称 `CRX_PRIVATE_KEY`，值直接粘贴 PEM 文件内容。
 
 ### 发布新版本（本地脚本）
 

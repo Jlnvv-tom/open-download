@@ -562,6 +562,8 @@ function bindEvents() {
   el.imageList.addEventListener('click', (event) => {
     const similarHeader = event.target.closest('[data-similar]');
     if (similarHeader) { toggleSimilarGroup(similarHeader); return; }
+    const groupSelect = event.target.closest('[data-action="select-group"]');
+    if (groupSelect) { toggleGroupSelection(groupSelect.dataset.group); return; }
     const groupHeader = event.target.closest('[data-group]');
     if (groupHeader) { toggleGroupCollapse(groupHeader); return; }
 
@@ -1328,10 +1330,14 @@ function renderGroupedListView(mediaItems) {
   el.imageList.innerHTML = ordered.map(([key, items]) => {
     const collapsed = collapsedGroups.has(key);
     const title = groupTitleOf(items);
+    const allSelected = items.length > 0 && items.every(media => selectedIds.has(media.id));
+    const selectLabel = t(allSelected ? 'btnDeselectGroup' : 'btnSelectGroup');
+    const selectHint = escapeAttr(t(allSelected ? 'ariaDeselectGroup' : 'ariaSelectGroup', title));
     return `
       <div class="list-group">
         <div class="list-group-header" data-group="${escapeAttr(key)}" role="button" tabindex="0" aria-expanded="${!collapsed}" aria-label="${escapeAttr(t('ariaToggleGroup', title))}">
           <span class="group-arrow" aria-hidden="true">${collapsed ? '▸' : '▾'}</span>
+          <button type="button" class="group-select" data-action="select-group" data-group="${escapeAttr(key)}" aria-pressed="${allSelected}" title="${selectHint}" aria-label="${selectHint}">${escapeHtml(selectLabel)}</button>
           <span class="group-title">${escapeHtml(title)}</span>
           <span class="group-count">${items.length}</span>
         </div>
@@ -1364,6 +1370,15 @@ function toggleGroupCollapse(groupHeader) {
   const arrow = groupHeader.querySelector('.group-arrow');
   if (arrow) arrow.textContent = collapsed ? '▸' : '▾';
   groupHeader.setAttribute('aria-expanded', String(!collapsed));
+}
+
+function toggleGroupSelection(key) {
+  const items = getFilteredMedia().filter(media => (media.tabUrl || '') === key);
+  if (items.length === 0) return;
+  const allSelected = items.every(media => selectedIds.has(media.id));
+  if (allSelected) items.forEach(media => selectedIds.delete(media.id));
+  else items.forEach(media => selectedIds.add(media.id));
+  renderMedia();
 }
 
 function renderSimilarListView(mediaItems) {
